@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>시험 직전 최종 암기 체크</title>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --sub: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-text: #ffffff;
+      --success: #16a34a;
+      --warn: #d97706;
+      --mask-bg: #e2e8f0;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f172a;
+        --card: #1e293b;
+        --sub: #0f172a;
+        --border: #334155;
+        --text: #f1f5f9;
+        --muted: #94a3b8;
+        --primary: #3b82f6;
+        --primary-text: #ffffff;
+        --success: #22c55e;
+        --warn: #f59e0b;
+        --mask-bg: #334155;
+      }
+    }
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+      font-size: 15px;
+      line-height: 1.45;
+    }
+    .wrap {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 16px 14px 48px;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+    }
+    .subtitle {
+      margin: 3px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .badge {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 12px 0 14px;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+    .toolbar {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 3px;
+    }
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      color: var(--primary-text);
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 7px 11px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .btn.active {
+      background: var(--primary);
+      color: var(--primary-text);
+      border-color: var(--primary);
+    }
+    .btn.muted { color: var(--muted); }
+    .hidden { display: none !important; }
+
+    /* List cards */
+    .list { display: flex; flex-direction: column; gap: 10px; }
+    .item {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 13px;
+    }
+    .item.done { border-color: var(--success); }
+    .item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      gap: 8px;
+    }
+    .item-meta { display: flex; align-items: center; gap: 6px; }
+    .num { font-size: 12px; color: var(--muted); font-family: ui-monospace, monospace; }
+    .cat {
+      font-size: 11px;
+      color: var(--muted);
+      background: var(--sub);
+      border: 1px solid var(--border);
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+    .check-btn {
+      border: 1px solid var(--border);
+      background: var(--sub);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+    .check-btn.done {
+      background: var(--success);
+      color: #ffffff;
+      border-color: var(--success);
+    }
+    .prompt {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 9px;
+      word-break: keep-all;
+    }
+    .answer-box {
+      position: relative;
+      background: var(--sub);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 11px 12px;
+      cursor: pointer;
+      min-height: 48px;
+      user-select: none;
+    }
+    .answer-inner { transition: opacity 0.15s ease, filter 0.15s ease; }
+    .answer-box.masked .answer-inner { opacity: 0; filter: blur(6px); }
+    .answer-cover {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--mask-bg);
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      transition: opacity 0.15s ease;
+    }
+    .answer-box:not(.masked) .answer-cover { opacity: 0; pointer-events: none; }
+    .answer-main {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--primary);
+      word-break: keep-all;
+    }
+    .answer-note {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 4px;
+      word-break: keep-all;
+    }
+
+    /* Flashcard */
+    .fc-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .fc-card {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 22px 18px;
+      min-height: 260px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+      user-select: none;
+    }
+    .fc-body { text-align: center; margin: 22px 0; }
+    .fc-prompt { font-size: 19px; font-weight: 700; word-break: keep-all; }
+    .fc-ans-wrap {
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+    .fc-ans { font-size: 17px; font-weight: 700; color: var(--primary); word-break: keep-all; }
+    .fc-note { font-size: 12.5px; color: var(--muted); margin-top: 6px; word-break: keep-all; }
+    .fc-hint { text-align: center; font-size: 12px; color: var(--muted); }
+    .fc-btns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .fc-btn {
+      padding: 13px;
+      border-radius: 11px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1.5px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+    }
+    .fc-btn.primary {
+      background: var(--primary);
+      color: var(--primary-text);
+      border-color: var(--primary);
+    }
+    .empty-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 28px 18px;
+      text-align: center;
+    }
+    .chem sub { font-size: 0.72em; vertical-align: -0.22em; }
+    .chem sup { font-size: 0.72em; vertical-align: 0.35em; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>시험 직전 최종 암기 체크</h1>
+        <p class="subtitle">가림막을 터치해 답 확인 · 외운 항목은 체크</p>
+      </div>
+      <span id="progress-badge" class="badge">외움 0 / 14</span>
+    </header>
+
+    <div class="progress-track">
+      <div id="progress-bar" class="progress-fill"></div>
+    </div>
+
+    <div class="toolbar">
+      <div class="tabs">
+        <button id="tab-list" class="tab-btn active" type="button">가림막 리스트</button>
+        <button id="tab-card" class="tab-btn" type="button">플래시카드</button>
+      </div>
+
+      <div id="list-controls" class="actions">
+        <button id="btn-hide-all" class="btn" type="button">전체 가리기</button>
+        <button id="btn-show-all" class="btn" type="button">전체 보기</button>
+        <button id="btn-swap" class="btn" type="button">앞/뒤 바꾸기</button>
+        <button id="btn-shuffle" class="btn" type="button">섞기</button>
+        <button id="btn-filter" class="btn" type="button">미완료만</button>
+        <button id="btn-reset" class="btn muted" type="button">초기화</button>
+      </div>
+    </div>
+
+    <main id="list-view" class="list"></main>
+
+    <section id="card-view" class="hidden">
+      <div class="fc-top">
+        <span id="fc-counter">1 / 14</span>
+        <div class="actions">
+          <button id="btn-fc-swap" class="btn" type="button">앞/뒤 바꾸기</button>
+          <button id="btn-fc-shuffle" class="btn" type="button">섞기</button>
+        </div>
+      </div>
+
+      <div id="fc-card" class="fc-card">
+        <div class="item-top" style="margin:0">
+          <span id="fc-tag" class="cat"></span>
+          <span id="fc-side" style="font-size:12px;color:var(--muted)">터치해서 답 확인</span>
+        </div>
+        <div class="fc-body">
+          <div id="fc-prompt" class="fc-prompt chem"></div>
+          <div id="fc-ans-wrap" class="fc-ans-wrap hidden">
+            <div id="fc-ans" class="fc-ans chem"></div>
+            <div id="fc-note" class="fc-note chem"></div>
+          </div>
+        </div>
+        <div id="fc-hint" class="fc-hint">카드를 터치해 정답 확인</div>
+      </div>
+
+      <div id="fc-btns" class="fc-btns">
+        <button id="btn-fc-again" class="fc-btn" type="button">다시 보기</button>
+        <button id="btn-fc-gotit" class="fc-btn primary" type="button">외웠음</button>
+      </div>
+
+      <div id="fc-done" class="empty-box hidden">
+        <div style="font-size:16px;font-weight:700;margin-bottom:6px">이번 회독 완료!</div>
+        <div id="fc-done-text" style="font-size:13px;color:var(--muted);margin-bottom:14px"></div>
+        <div class="actions" style="justify-content:center">
+          <button id="btn-fc-retry" class="btn active" type="button">다시 보기만 복습</button>
+          <button id="btn-fc-all" class="btn" type="button">전체 처음부터</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const ITEMS = [
+      { id: 1, cat: "시약·반응", front: "OBn 제거 (탈벤질화)", back: "H<sub>2</sub>, Pd/C", note: "니트로 환원 시약(Sn/HCl 등)과 혼동 금지" },
+      { id: 2, cat: "시약·반응", front: "Iodolactamization (Knapp 프로토콜)", back: "i) TMSOTf, Et<sub>3</sub>N (TEA) &nbsp; ii) I<sub>2</sub>", note: "주의: NaI<sub>2</sub> 아님 → Et<sub>3</sub>N 염기 + I<sub>2</sub> (Oseltamivir 합성법 2)" },
+      { id: 3, cat: "시약·반응", front: "β-Lactone 고리화 (Orlistat)", back: "PhSO<sub>2</sub>Cl, pyridine", note: "1N NaOH는 벤질 에스터 가수분해, 고리화는 PhSO<sub>2</sub>Cl/pyridine" },
+      { id: 4, cat: "시약·반응", front: "Wohl–Ziegler 반응", back: "NBS, (PhCO)<sub>2</sub>O<sub>2</sub> (benzoyl peroxide), CCl<sub>4</sub>", note: "반응식 표기 차이: 반응식 (PhCO)<sub>2</sub>O / 본문 benzoyl peroxide" },
+      { id: 5, cat: "시약·반응", front: "Wittig 반응 핵심 작용기", back: "PPh<sub>3</sub> (phosphonium ylide)", note: "부산물: Ph<sub>3</sub>P=O" },
+      { id: 6, cat: "시약·반응", front: "HWE 반응 핵심 작용기", back: "–PO(OEt)<sub>2</sub> (phosphonate ester)", note: "수용성 인산염 부산물 → 정제 용이, 주로 (E)-alkene" },
+      { id: 7, cat: "시약·반응", front: "Bromofunctionalization (Oseltamivir)", back: "SnBr<sub>4</sub>, NBA, CH<sub>3</sub>CN (MeCN)", note: "CH<sub>3</sub>CN은 단순 용매가 아니라 NHAc 질소 공급원" },
+      { id: 8, cat: "시약·반응", front: "Narasaka–Prasad 환원 (chelation-controlled syn)", back: "Et<sub>2</sub>BOMe (또는 Et<sub>3</sub>B + MeOH) + NaBH<sub>4</sub>", note: "환원제 NaBH<sub>4</sub> 빠뜨리지 않기 · syn-1,3-diol 생성" },
+      { id: 9, cat: "시약·반응", front: "CBS 환원 (Corey–Bakshi–Shibata)", back: "oxazaborolidine 촉매 + BH<sub>3</sub> (기질: ketone)", note: "철자 주의: oxoazaborolidine(X) → oxazaborolidine(O)" },
+      { id: 10, cat: "시약·반응", front: "MPV 환원 (Meerwein–Ponndorf–Verley)", back: "Al(O<i>i</i>Pr)<sub>3</sub>, <i>i</i>PrOH → NHAc와 syn-OH 선택성", note: "β-OH·C=O가 Al과 chelation → Chloramphenicol DL-syn" },
+      { id: 11, cat: "시약·반응", front: "Oxidative cleavage (알켄 → 카보닐)", back: "OsO<sub>4</sub>, NaIO<sub>4</sub>", note: "참고: 1,2-diol 절단은 NaIO<sub>4</sub> 단독 또는 Pb(OAc)<sub>4</sub>" },
+      { id: 12, cat: "약물 실수 주의", front: "Oseltamivir 합성법 2 — 빠뜨리기 쉬운 시약 3개", back: "2R: Et<sub>3</sub>N &nbsp;|&nbsp; 3R: AIBN &nbsp;|&nbsp; 4R: CH<sub>3</sub>CN (NHAc 질소 공급원)", note: "2R(TMSOTf+Et<sub>3</sub>N / I<sub>2</sub>), 3R(NBS+AIBN), 4R(SnBr<sub>4</sub>+NBA+CH<sub>3</sub>CN)" },
+      { id: 13, cat: "약물 실수 주의", front: "Levothyroxine — 20R Sandmeyer 주의점", back: "i) NaNO<sub>2</sub> / H<sub>2</sub>SO<sub>4</sub>, AcOH (다이아조화) 빠뜨리지 않기", note: "ii) NaI / I<sub>2</sub>, urea / H<sub>2</sub>O" },
+      { id: 14, cat: "약물 실수 주의", front: "Mefloquine — ②단계 & ③단계 주의점", back: "② POBr<sub>3</sub> (알코올 브로민화) &nbsp;|&nbsp; ③ CO<sub>2</sub> 첨가는 S<sub>N</sub>Ar 아니고 carboxylation", note: "③ n-BuLi (halogen-metal exchange) 후 CO<sub>2</sub> → carboxylation" }
+    ];
+
+    const byId = Object.fromEntries(ITEMS.map(i => [i.id, i]));
+    const STORE_KEY = "medchem_last_drill_v1";
+
+    function loadMastered() {
+      try {
+        const raw = localStorage.getItem(STORE_KEY);
+        return raw ? new Set(JSON.parse(raw)) : new Set();
+      } catch { return new Set(); }
+    }
+    function saveMastered() {
+      try { localStorage.setItem(STORE_KEY, JSON.stringify([...state.mastered])); } catch {}
+    }
+
+    const state = {
+      mode: "list",
+      order: ITEMS.map(i => i.id),
+      revealed: new Set(),
+      mastered: loadMastered(),
+      swapped: false,
+      filter: false,
+      fcQueue: ITEMS.map(i => i.id),
+      fcIdx: 0,
+      fcRev: false,
+      fcMissed: new Set()
+    };
+
+    const $ = id => document.getElementById(id);
+
+    function updateProgress() {
+      const n = state.mastered.size;
+      $("progress-badge").textContent = `외움 ${n} / ${ITEMS.length}`;
+      $("progress-bar").style.width = `${Math.round((n / ITEMS.length) * 100)}%`;
+    }
+
+    function renderList() {
+      updateProgress();
+      $("btn-filter").classList.toggle("active", state.filter);
+      $("btn-swap").classList.toggle("active", state.swapped);
+
+      const ids = state.order.filter(id => !state.filter || !state.mastered.has(id));
+      if (!ids.length) {
+        $("list-view").innerHTML = `<div class="empty-box"><div style="font-weight:700;margin-bottom:4px">모든 항목 완료!</div><div style="font-size:12.5px;color:var(--muted)">미완료만 필터를 끄거나 초기화해서 다시 보세요.</div></div>`;
+        return;
+      }
+
+      $("list-view").innerHTML = ids.map((id, idx) => {
+        const it = byId[id];
+        const done = state.mastered.has(id);
+        const rev = state.revealed.has(id);
+        const p = state.swapped ? it.back : it.front;
+        const a = state.swapped ? it.front : it.back;
+        return `
+          <article class="item ${done ? 'done' : ''}">
+            <div class="item-top">
+              <div class="item-meta">
+                <span class="num">${String(idx + 1).padStart(2, '0')}</span>
+                <span class="cat">${it.cat}</span>
+              </div>
+              <button type="button" class="check-btn ${done ? 'done' : ''}" data-act="done" data-id="${id}">
+                ${done ? '✓ 외움' : '외움 체크'}
+              </button>
+            </div>
+            <div class="prompt chem">${p}</div>
+            <div class="answer-box ${rev ? '' : 'masked'}" data-act="rev" data-id="${id}">
+              <div class="answer-inner">
+                <div class="answer-main chem">${a}</div>
+                ${it.note ? `<div class="answer-note chem">${it.note}</div>` : ''}
+              </div>
+              <div class="answer-cover">터치해서 답 확인</div>
+            </div>
+          </article>`;
+      }).join("");
+    }
+
+    function renderCard() {
+      updateProgress();
+      const total = state.fcQueue.length;
+      if (state.fcIdx >= total) {
+        $("fc-card").classList.add("hidden");
+        $("fc-btns").classList.add("hidden");
+        $("fc-done").classList.remove("hidden");
+        const m = state.fcMissed.size;
+        $("fc-done-text").textContent = m ? `총 ${total}장 중 ${total - m}장 완료, ${m}장 다시 보기` : `총 ${total}장 모두 완료!`;
+        $("btn-fc-retry").classList.toggle("hidden", m === 0);
+        $("fc-counter").textContent = `완료 (${total}/${total})`;
+        return;
+      }
+      $("fc-card").classList.remove("hidden");
+      $("fc-btns").classList.remove("hidden");
+      $("fc-done").classList.add("hidden");
+
+      const it = byId[state.fcQueue[state.fcIdx]];
+      $("fc-counter").textContent = `${state.fcIdx + 1} / ${total}`;
+      $("fc-tag").textContent = it.cat;
+      $("fc-prompt").innerHTML = state.swapped ? it.back : it.front;
+      $("fc-ans").innerHTML = state.swapped ? it.front : it.back;
+      $("fc-note").innerHTML = it.note || "";
+      $("fc-ans-wrap").classList.toggle("hidden", !state.fcRev);
+      $("fc-side").textContent = state.fcRev ? "정답 확인됨" : "터치해서 답 확인";
+      $("fc-hint").textContent = state.fcRev ? "아래 버튼으로 넘기기" : "카드를 터치해 정답 확인";
+    }
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function setMode(m) {
+      state.mode = m;
+      const isList = m === "list";
+      $("list-view").classList.toggle("hidden", !isList);
+      $("list-controls").classList.toggle("hidden", !isList);
+      $("card-view").classList.toggle("hidden", isList);
+      $("tab-list").classList.toggle("active", isList);
+      $("tab-card").classList.toggle("active", !isList);
+      isList ? renderList() : renderCard();
+    }
+
+    $("list-view").addEventListener("click", e => {
+      const el = e.target.closest("[data-act]");
+      if (!el) return;
+      const id = Number(el.dataset.id);
+      if (el.dataset.act === "rev") {
+        state.revealed.has(id) ? state.revealed.delete(id) : state.revealed.add(id);
+      } else {
+        state.mastered.has(id) ? state.mastered.delete(id) : state.mastered.add(id);
+        saveMastered();
+      }
+      renderList();
+    });
+
+    $("tab-list").onclick = () => setMode("list");
+    $("tab-card").onclick = () => setMode("card");
+    $("btn-hide-all").onclick = () => { state.revealed.clear(); renderList(); };
+    $("btn-show-all").onclick = () => { ITEMS.forEach(i => state.revealed.add(i.id)); renderList(); };
+    $("btn-swap").onclick = () => { state.swapped = !state.swapped; state.revealed.clear(); renderList(); };
+    $("btn-shuffle").onclick = () => { state.order = shuffle(state.order); state.revealed.clear(); renderList(); };
+    $("btn-filter").onclick = () => { state.filter = !state.filter; renderList(); };
+    $("btn-reset").onclick = () => {
+      state.order = ITEMS.map(i => i.id);
+      state.revealed.clear();
+      state.mastered.clear();
+      saveMastered();
+      state.swapped = false;
+      state.filter = false;
+      renderList();
+    };
+
+    $("fc-card").onclick = () => { state.fcRev = !state.fcRev; renderCard(); };
+    function stepCard(ok) {
+      if (state.fcIdx >= state.fcQueue.length) return;
+      const id = state.fcQueue[state.fcIdx];
+      if (ok) { state.mastered.add(id); state.fcMissed.delete(id); }
+      else { state.mastered.delete(id); state.fcMissed.add(id); }
+      saveMastered();
+      state.fcIdx++;
+      state.fcRev = false;
+      renderCard();
+    }
+    $("btn-fc-again").onclick = () => stepCard(false);
+    $("btn-fc-gotit").onclick = () => stepCard(true);
+    $("btn-fc-swap").onclick = () => { state.swapped = !state.swapped; state.fcRev = false; renderCard(); };
+    $("btn-fc-shuffle").onclick = () => { state.fcQueue = shuffle(state.fcQueue); state.fcIdx = 0; state.fcRev = false; state.fcMissed.clear(); renderCard(); };
+    $("btn-fc-retry").onclick = () => { state.fcQueue = [...state.fcMissed]; state.fcIdx = 0; state.fcRev = false; state.fcMissed.clear(); renderCard(); };
+    $("btn-fc-all").onclick = () => { state.fcQueue = ITEMS.map(i => i.id); state.fcIdx = 0; state.fcRev = false; state.fcMissed.clear(); renderCard(); };
+
+    renderList();
+  </script>
+</body>
+</html>
